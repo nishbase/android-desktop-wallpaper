@@ -2,17 +2,31 @@
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 usage() {
-    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE"
+    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH]"
     echo "Apply separate portrait and landscape wallpapers via ADB."
 }
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
     usage
     exit 0
 fi
-if [[ $# -ne 2 ]]; then
+if [[ $# -lt 2 ]]; then
     usage >&2
     exit 2
 fi
+PHONE="$1"
+DESKTOP="$2"
+shift 2
+PHONE_SIZE=1080x2410
+DESKTOP_SIZE=1920x1080
+while (( $# )); do
+    case "$1" in
+        --phone-size|--desktop-size)
+            [[ $# -ge 2 && "$2" =~ ^[1-9][0-9]{0,3}x[1-9][0-9]{0,3}$ ]] || { echo "Error: Expected WxH" >&2; exit 2; }
+            if [[ "$1" == --phone-size ]]; then PHONE_SIZE="$2"; else DESKTOP_SIZE="$2"; fi
+            shift 2 ;;
+        *) echo "Error: Unknown option $1" >&2; exit 2 ;;
+    esac
+done
 command -v adb >/dev/null || { echo "Error: adb not installed" >&2; exit 1; }
 DEX="$HOME/.local/share/android-desktop-wallpaper/classes.dex"
 if [[ ! -f "$DEX" ]]; then
@@ -45,8 +59,8 @@ load_image() {
     fi
 }
 echo "[1/3] Loading images"
-load_image "$1" "$WORK/phone.input"
-load_image "$2" "$WORK/desktop.input"
+load_image "$PHONE" "$WORK/phone.input"
+load_image "$DESKTOP" "$WORK/desktop.input"
 echo "[2/3] Transferring to Android"
 REMOTE=$(adb shell mktemp -d /data/local/tmp/dual-wallpaper.XXXXXX | tr -d '\r')
 [[ "$REMOTE" =~ ^/data/local/tmp/dual-wallpaper\.[a-zA-Z0-9]+$ ]] || { REMOTE=""; echo "Error: Invalid remote temporary directory" >&2; exit 1; }
@@ -55,5 +69,5 @@ adb push "$WORK/phone.input" "$REMOTE/phone.input"
 adb push "$WORK/desktop.input" "$REMOTE/desktop.input"
 adb shell chmod 444 "$REMOTE/classes.dex"
 echo "[3/3] Composing and applying wallpaper"
-adb shell "CLASSPATH='$REMOTE/classes.dex' app_process /system/bin WallpaperSet '$REMOTE/phone.input' '$REMOTE/desktop.input'"
+adb shell "CLASSPATH='$REMOTE/classes.dex' app_process /system/bin WallpaperSet '$REMOTE/phone.input' '$REMOTE/desktop.input' ${PHONE_SIZE%x*} ${PHONE_SIZE#*x} ${DESKTOP_SIZE%x*} ${DESKTOP_SIZE#*x}"
 echo "Wallpaper data submitted successfully."
