@@ -37,15 +37,25 @@ desktop-wallpaper /sdcard/Pictures/phone.png /sdcard/Pictures/desktop.png
 
 This replaces the system/home wallpaper. Keep copies of your original images. ADB is required when applying the wallpaper, not for continuous operation.
 
+### Advanced options (development branch)
+
+```sh
+desktop-wallpaper phone.jpg desktop.jpg --auto-phone-size --desktop-size 1920x1080
+desktop-wallpaper phone.jpg desktop.jpg --phone-size 1080x2410 --desktop-size 1920x1080
+bash uninstall.sh
+```
+
+Phone detection uses the effective size reported by `adb shell wm size`. Desktop size must be specified manually when different from the default. EXIF correction and sampled decoding are implemented but not yet device-tested. Uninstall leaves the current wallpaper intact.
+
 ## How it works
 
 Android BitmapFactory, Canvas and Bitmap compose a 3490 × 2410 bitmap containing portrait and landscape images. A Java helper running through ADB shell's app_process uses reflection to call Android's wallpaper service with orientation-specific crop hints. This is not a per-display-ID wallpaper API.
 
 ## Limitations
 
-- EXIF orientation correction and automatic display geometry detection are not implemented.
+- External display auto-detection is not implemented; new options are not device-tested.
 
-- Fixed geometry: 1080 × 2410 portrait and 1920 × 1080 landscape crop key; other configurations are untested.
+- Default geometry:  1080 × 2410 portrait and 1920 × 1080 landscape crop key; other configurations are untested.
 - Uses non-SDK Android interfaces that may change or be restricted on other devices or OS updates.
 - Targets the system wallpaper, not a separately configured lock-screen wallpaper.
 - No root, persistent service, or bundled third-party binaries.
