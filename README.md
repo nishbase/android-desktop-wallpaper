@@ -4,12 +4,12 @@ English | [日本語](README.ja.md)
 
 Customize Android desktop mode wallpapers independently of your phone's wallpaper. No root required.
 
-**Experimental alpha.** The original prototype worked on a Pixel 11 Pro running Android 17 with XREAL R1. Wallpapers persisted after reboot and reconnection. The repository installation succeeded on-device, but end-to-end testing of the packaged CLI is blocked by the ImageMagick issue below.
+**Experimental alpha.** The original prototype worked on a Pixel 11 Pro running Android 17 with XREAL R1. Wallpapers persisted after reboot and reconnection. The native-image-processing CLI was tested on Android 17 build `CP4A.261105.040.D1` using two JPEG photographs; independent wallpapers and persistence after reboot and reconnection were reported successful.
 
 ## Installation (Termux)
 
 ```sh
-pkg install git android-tools imagemagick openjdk-25 d8
+pkg install git android-tools openjdk-25 d8
 git clone https://github.com/nishbase/android-desktop-wallpaper.git
 cd android-desktop-wallpaper
 bash install.sh
@@ -27,9 +27,11 @@ This replaces the system/home wallpaper. Keep copies of your original images. AD
 
 ## How it works
 
-ImageMagick composes a 3490 × 2410 bitmap containing portrait and landscape images. A Java helper running through ADB shell's app_process uses reflection to call Android's wallpaper service with orientation-specific crop hints. This is not a per-display-ID wallpaper API.
+Android BitmapFactory, Canvas and Bitmap compose a 3490 × 2410 bitmap containing portrait and landscape images. A Java helper running through ADB shell's app_process uses reflection to call Android's wallpaper service with orientation-specific crop hints. This is not a per-display-ID wallpaper API.
 
 ## Limitations
+
+- EXIF orientation correction and automatic display geometry detection are not implemented.
 
 - Fixed geometry: 1080 × 2410 portrait and 1920 × 1080 landscape crop key; other configurations are untested.
 - Uses non-SDK Android interfaces that may change or be restricted on other devices or OS updates.
@@ -37,10 +39,10 @@ ImageMagick composes a 3490 × 2410 bitmap containing portrait and landscape ima
 - No root, persistent service, or bundled third-party binaries.
 - Disable wireless debugging when no longer needed.
 
-## Known issue: ImageMagick on Android 17
+## Historical issue: ImageMagick (v0.1.0-alpha)
 
-On build `CP4A.261105.040.D1`, Termux ImageMagick 7.1.2.25 with libjxl 0.11.2-1 fails to start: `libdng_sdk.so` cannot resolve `JxlResizableParallelRunner`. Android requires `LIBJXL_PLATFORM`, whereas Termux exports the function from `libjxl_threads.so` with version `JXL_0`. The dependency listing resolves `libjxl.so` to Termux. Preloading the threads library and clearing library-path environment variables did not resolve the failure. An OS update during reboot is the suspected trigger (previous build `CD1A.260905.001.B1`); the exact trigger is not independently verified. No workaround has been validated. Check `magick -version` before using the CLI.
+On build `CP4A.261105.040.D1`, Termux ImageMagick 7.1.2.25 with libjxl 0.11.2-1 fails to start: `libdng_sdk.so` cannot resolve `JxlResizableParallelRunner`. Android requires `LIBJXL_PLATFORM`, whereas Termux exports the function from `libjxl_threads.so` with version `JXL_0`. The dependency listing resolves `libjxl.so` to Termux. Preloading the threads library and clearing library-path environment variables did not resolve the failure. An OS update during reboot is the suspected trigger (previous build `CD1A.260905.001.B1`); the exact trigger is not independently verified. The current implementation removes ImageMagick entirely.
 
 ## License
 
-Apache-2.0; see [LICENSE](LICENSE). Android, Termux, OpenJDK, D8, ADB and ImageMagick are external dependencies subject to their own licenses. Developed with AI assistance.
+Apache-2.0; see [LICENSE](LICENSE). Android, Termux, OpenJDK, D8 and ADB are external dependencies subject to their own licenses. Developed with AI assistance.
