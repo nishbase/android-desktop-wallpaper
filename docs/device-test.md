@@ -30,3 +30,7 @@ All eight EXIF fixture invocations completed successfully on Pixel 11 Pro with X
 ## Large image, transparency and invalid input acceptance (2026-12-03)
 
 On Pixel 11 Pro with XREAL R1, large.jpg and transparent.png were applied successfully with automatic dimensions. Screenshots show the expected purple phone and dark red desktop. corrupt.jpg was rejected during composition with IOException and exit status 1, before the wallpaper API was invoked. Post-error wallpaper retention was not independently visually confirmed. No screenshots or device identifiers are published.
+
+## Persistence and reinstall (2026-12-03)
+
+User reported successful external display reconnection and phone reboot with wallpaper persistence. Reinstallation, help output and subsequent wallpaper application succeeded. Uninstall printed success, but command -v still returned the previous path; shell command caching is suspected. Direct file absence remains to be verified.
