@@ -4,7 +4,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 export JAVA_HOME="$PREFIX/lib/jvm/java-25-openjdk"
 export PATH="$JAVA_HOME/bin:$PATH"
-for cmd in javac d8 adb magick; do
+for cmd in javac d8 adb; do
     command -v "$cmd" >/dev/null || { echo "Missing dependency: $cmd" >&2; exit 1; }
 done
 WORK=$(mktemp -d)
