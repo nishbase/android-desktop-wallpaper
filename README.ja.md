@@ -4,12 +4,12 @@
 
 Androidのデスクトップモードで、スマートフォン本体とは別の壁紙を設定するツールです。root権限は不要です。
 
-**試験的なα版です。** Android 17を搭載したPixel 11 ProとXREAL R1の組み合わせで、試作版の動作を確認しました。再起動・再接続後も壁紙は維持されました。公開版のインストールは実機で成功していますが、後述するImageMagickの問題により、CLIの一連の動作検証は完了していません。
+**試験的なα版です。** Android 17を搭載したPixel 11 ProとXREAL R1の組み合わせで、試作版の動作を確認しました。再起動・再接続後も壁紙は維持されました。Android 17ビルド `CP4A.261105.040.D1` で、Android標準の画像処理を用いるCLIをJPEG写真2枚で実機検証しました。壁紙の分離と再起動・再接続後の維持に成功したとの報告を得ています。
 
 ## インストール（Termux）
 
 ```sh
-pkg install git android-tools imagemagick openjdk-25 d8
+pkg install git android-tools openjdk-25 d8
 git clone https://github.com/nishbase/android-desktop-wallpaper.git
 cd android-desktop-wallpaper
 bash install.sh
@@ -27,9 +27,11 @@ desktop-wallpaper /sdcard/Pictures/phone.png /sdcard/Pictures/desktop.png
 
 ## 仕組み
 
-ImageMagickで縦向きと横向きの画像を含む3490 × 2410ピクセルのビットマップを合成します。ADB shellの `app_process` でJavaの補助プログラムを実行し、リフレクションを用いてAndroidの壁紙サービスを呼び出します。その際、画面の向きごとに異なる切り抜き範囲（crop hints）を指定します。ディスプレイIDごとに壁紙を設定するAPIではありません。
+AndroidのBitmapFactory、Canvas、Bitmapで縦向きと横向きの画像を含む3490 × 2410ピクセルのビットマップを合成します。ADB shellの `app_process` でJavaの補助プログラムを実行し、リフレクションを用いてAndroidの壁紙サービスを呼び出します。その際、画面の向きごとに異なる切り抜き範囲（crop hints）を指定します。ディスプレイIDごとに壁紙を設定するAPIではありません。
 
 ## 制約
+
+- EXIFによる画像の回転補正と画面解像度の自動検出は未実装です。
 
 - 画像サイズは固定です。縦向きは1080 × 2410、横向きの切り抜き指定に用いる解像度は1920 × 1080です。それ以外の構成は未検証です。
 - Androidの非SDKインターフェースを使用しているため、端末やOSの更新によって仕様変更や利用制限の影響を受ける可能性があります。
@@ -37,14 +39,14 @@ ImageMagickで縦向きと横向きの画像を含む3490 × 2410ピクセルの
 - root権限や常駐サービスは不要です。サードパーティーのバイナリは同梱していません。
 - ワイヤレスデバッグが不要になったら無効にしてください。
 
-## 既知の問題：Android 17でのImageMagickの起動障害
+## 過去の問題：ImageMagickの起動障害（v0.1.0-alpha）
 
 Androidビルド `CP4A.261105.040.D1` では、TermuxのImageMagick 7.1.2.25（libjxl 0.11.2-1）が起動できない現象を確認しています。
 
 `libdng_sdk.so` が `JxlResizableParallelRunner` を解決できません。Androidはシンボルバージョン `LIBJXL_PLATFORM` を要求しますが、Termuxでは `libjxl_threads.so` が同関数を `JXL_0` として公開しています。依存ライブラリの一覧では、`libjxl.so` がTermux側のものに解決されています。
 
-スレッド用ライブラリの事前読み込みや、ライブラリ検索パスに関する環境変数の解除では解消しませんでした。再起動時のOSアップデート（旧ビルド：`CD1A.260905.001.B1`）が発生契機と推測していますが、正確な契機は独立に検証できていません。動作確認済みの回避策はありません。CLIを使用する前に `magick -version` で起動できることを確認してください。
+スレッド用ライブラリの事前読み込みや、ライブラリ検索パスに関する環境変数の解除では解消しませんでした。再起動時のOSアップデート（旧ビルド：`CD1A.260905.001.B1`）が発生契機と推測していますが、正確な契機は独立に検証できていません。現行実装ではImageMagickへの依存を廃止しています。
 
 ## ライセンス
 
-Apache-2.0。詳細は [LICENSE](LICENSE) を参照してください。Android、Termux、OpenJDK、D8、ADB、ImageMagickは外部依存関係であり、それぞれのライセンスが適用されます。AIの支援を受けて開発しています。
+Apache-2.0。詳細は [LICENSE](LICENSE) を参照してください。Android、Termux、OpenJDK、D8、ADBは外部依存関係であり、それぞれのライセンスが適用されます。AIの支援を受けて開発しています。
