@@ -126,7 +126,9 @@ public class WallpaperSet {
     static Object orient(Object src, String path, Class<?> bitmap) throws Exception {
         Class<?> exif = Class.forName("android.media.ExifInterface");
         Object metadata;
-        try { metadata = exif.getConstructor(String.class).newInstance(path); }
+        try (InputStream input = new BufferedInputStream(new FileInputStream(path))) {
+            metadata = exif.getConstructor(InputStream.class).newInstance(input);
+        }
         catch (InvocationTargetException e) {
             if (e.getCause() instanceof IOException) return src;
             throw e;
