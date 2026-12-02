@@ -18,3 +18,7 @@ Record Android build, display configuration, commands and observed results. Do n
 ## Observed results (2026-12-02)
 
 Commit `f817ae9`: installation and combined automatic detection succeeded (1080x2410 phone, 1920x1080 external). Swapped Shibuya JPEGs applied successfully; both screens visually confirmed. EXIF filename constructor failed due to missing Context; InputStream constructor resolved the observed failure. All eight EXIF orientations, large/corrupt inputs, uninstall and persistence on this revision remain untested.
+
+## Synthetic fixtures
+
+Generate with Python and Pillow 10.1 or newer: `python tests/generate-fixtures.py ~/wallpaper-fixtures`. All eight EXIF JPEGs should appear identical and upright after correction. The large JPEG is 9000x6000; the corrupt JPEG must fail. Fixtures contain no third-party photographs.
