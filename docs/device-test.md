@@ -38,3 +38,7 @@ User reported successful external display reconnection and phone reboot with wal
 ## Uninstall acceptance (2026-12-03)
 
 After reboot, uninstall succeeded and direct file absence checks printed CLI Removal OK and DEX Removal OK. Reinstallation succeeded. The earlier command lookup discrepancy is consistent with shell caching.
+
+## Pending: Android stock wallpaper picker interoperability
+
+Starting with separate phone and desktop wallpapers configured, disconnect the external display. Change only the home-screen wallpaper using Android's stock Wallpaper & style UI, without running the CLI or using ADB. Verify the phone wallpaper, reconnect the external display, and inspect whether the previous desktop wallpaper persists, is replaced by the new phone image, or otherwise changes. Record the observed result before restoring the original pair. This test is pending; reboot persistence does not establish interoperability with the stock wallpaper picker.
