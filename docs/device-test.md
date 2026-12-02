@@ -22,3 +22,7 @@ Commit `f817ae9`: installation and combined automatic detection succeeded (1080x
 ## Synthetic fixtures
 
 Generate with Python and Pillow 10.1 or newer: `python tests/generate-fixtures.py ~/wallpaper-fixtures`. All eight EXIF JPEGs should appear identical and upright after correction. The large JPEG is 9000x6000; the corrupt JPEG must fail. Fixtures contain no third-party photographs.
+
+## EXIF acceptance (2026-12-03)
+
+All eight EXIF fixture invocations completed successfully on Pixel 11 Pro with XREAL R1. Submitted screenshots consistently show red/green/blue/orange quadrants in the expected positions and an upward arrow. Screenshots are not individually labeled by orientation; the sequential execution log confirms all eight invocations. No screenshots or device identifiers are published.
