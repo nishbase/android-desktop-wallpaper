@@ -34,3 +34,7 @@ On Pixel 11 Pro with XREAL R1, large.jpg and transparent.png were applied succes
 ## Persistence and reinstall (2026-12-03)
 
 User reported successful external display reconnection and phone reboot with wallpaper persistence. Reinstallation, help output and subsequent wallpaper application succeeded. Uninstall printed success, but command -v still returned the previous path; shell command caching is suspected. Direct file absence remains to be verified.
+
+## Uninstall acceptance (2026-12-03)
+
+After reboot, uninstall succeeded and direct file absence checks printed CLI Removal OK and DEX Removal OK. Reinstallation succeeded. The earlier command lookup discrepancy is consistent with shell caching.
