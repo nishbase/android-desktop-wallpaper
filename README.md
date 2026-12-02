@@ -14,7 +14,7 @@ Customize Android desktop mode wallpapers independently of your phone's wallpape
 | OS | Android 17 (`CP4A.261105.040.D1`) |
 | External display | XREAL R1 |
 | Crop keys | 1080 × 2410 portrait / 1920 × 1080 landscape |
-| Release | v0.2.0-alpha |
+| Release | v0.3.0-alpha |
 
 JPEG wallpaper separation and persistence after reboot and reconnection were verified on this configuration. Other phones and displays have not been tested.
 
@@ -30,6 +30,8 @@ bash install.sh
 Enable Developer options and Wireless debugging. Pair and connect ADB to your own device using the addresses and pairing code displayed in Settings. The pairing and connection ports may differ. Confirm that adb devices shows one authorized device. Do not share pairing codes or ADB keys.
 
 ## Usage
+
+See the [step-by-step usage guide](HOWTO.md) for ADB setup, image saving, AR cockpit wallpapers and troubleshooting.
 
 ```sh
 desktop-wallpaper /sdcard/Pictures/phone.png /sdcard/Pictures/desktop.png
