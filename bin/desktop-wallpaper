@@ -1,17 +1,26 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
-if [[ $# -ne 2 ]]; then
+usage() {
     echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE"
-    exit 1
+    echo "Apply separate portrait and landscape wallpapers via ADB."
+}
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+    usage
+    exit 0
 fi
+if [[ $# -ne 2 ]]; then
+    usage >&2
+    exit 2
+fi
+command -v adb >/dev/null || { echo "Error: adb not installed" >&2; exit 1; }
 DEX="$HOME/.local/share/android-desktop-wallpaper/classes.dex"
 if [[ ! -f "$DEX" ]]; then
     echo "Error: classes.dex not found"
     exit 1
 fi
 if [[ "$(adb get-state 2>/dev/null)" != "device" ]]; then
-    echo "Error: ADB is not connected"
+    echo "Error: Connect exactly one authorized ADB device (see adb devices)." >&2
     exit 1
 fi
 WORK=$(mktemp -d)
@@ -23,6 +32,8 @@ cleanup() {
     fi
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 load_image() {
     if [[ -f "$1" && -r "$1" ]]; then
         cp -- "$1" "$2"
@@ -38,6 +49,7 @@ load_image "$1" "$WORK/phone.input"
 load_image "$2" "$WORK/desktop.input"
 echo "[2/3] Transferring to Android"
 REMOTE=$(adb shell mktemp -d /data/local/tmp/dual-wallpaper.XXXXXX | tr -d '\r')
+[[ "$REMOTE" =~ ^/data/local/tmp/dual-wallpaper\.[a-zA-Z0-9]+$ ]] || { REMOTE=""; echo "Error: Invalid remote temporary directory" >&2; exit 1; }
 adb push "$DEX" "$REMOTE/classes.dex"
 adb push "$WORK/phone.input" "$REMOTE/phone.input"
 adb push "$WORK/desktop.input" "$REMOTE/desktop.input"
