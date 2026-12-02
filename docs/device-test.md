@@ -14,3 +14,7 @@ Target: Pixel 11 Pro, Android 17, XREAL R1. Keep original wallpaper images.
 For future external display detection, collect only display-related fields from `adb shell dumpsys display` while connected and disconnected. Redact identifiers and network information before sharing. Do not assume that physical panel dimensions equal wallpaper crop keys.
 
 Record Android build, display configuration, commands and observed results. Do not mark untested cases as passed.
+
+## Observed results (2026-12-02)
+
+Commit `f817ae9`: installation and combined automatic detection succeeded (1080x2410 phone, 1920x1080 external). Swapped Shibuya JPEGs applied successfully; both screens visually confirmed. EXIF filename constructor failed due to missing Context; InputStream constructor resolved the observed failure. All eight EXIF orientations, large/corrupt inputs, uninstall and persistence on this revision remain untested.
