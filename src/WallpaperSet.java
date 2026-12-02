@@ -17,8 +17,16 @@ public class WallpaperSet {
     }
 
     static void run(String[] args) throws Exception {
-        if (args.length != 2) throw new IllegalArgumentException("Expected phone and desktop image paths");
-        byte[] image = compose(args[0], args[1]);
+        if (args.length != 6) throw new IllegalArgumentException("Expected image paths and four dimensions");
+        int pw = Integer.parseInt(args[2]), ph = Integer.parseInt(args[3]);
+        int dw = Integer.parseInt(args[4]), dh = Integer.parseInt(args[5]);
+        if (pw < 1 || ph <= pw || dh < 1 || dw <= dh || Math.max(Math.max(pw,ph),Math.max(dw,dh)) > 8192)
+            throw new IllegalArgumentException("Expected portrait phone and landscape desktop dimensions up to 8192");
+        int lw = Math.max(ph,dw);
+        int lh = (int)Math.ceil((double)lw*dh/dw);
+        int cw = pw+lw, ch = Math.max(ph,lh);
+        if ((long)cw*ch > 32000000L) throw new IllegalArgumentException("Composite exceeds 32 megapixels");
+        byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
         Class<?> sm = Class.forName("android.os.ServiceManager");
         Class<?> ib = Class.forName("android.os.IBinder");
         Class<?> wm = Class.forName("android.app.IWallpaperManager");
@@ -35,8 +43,8 @@ public class WallpaperSet {
         Constructor<?> r = rect.getConstructor(int.class, int.class, int.class, int.class);
         Constructor<?> p = point.getConstructor(int.class, int.class);
         Map<Object, Object> crops = new LinkedHashMap<>();
-        crops.put(p.newInstance(1080, 2410), r.newInstance(0, 0, 1080, 2410));
-        crops.put(p.newInstance(1920, 1080), r.newInstance(1080, 0, 3490, 1080));
+        crops.put(p.newInstance(pw, ph), r.newInstance(0, 0, pw, ph));
+        crops.put(p.newInstance(dw, dh), r.newInstance(pw, 0, cw, dh));
         Object builder = builderClass.getConstructor().newInstance();
         builderClass.getMethod("setCropHints", Map.class).invoke(builder, crops);
         Object description = builderClass.getMethod("build").invoke(builder);
@@ -60,7 +68,7 @@ public class WallpaperSet {
         System.out.println("Wallpaper data written");
         System.out.println("Result: " + extras);
     }
-    static byte[] compose(String phone, String desktop) throws Exception {
+    static byte[] compose(String phone, String desktop, int pw, int ph, int lw, int lh, int cw, int ch) throws Exception {
         Class<?> bitmap = Class.forName("android.graphics.Bitmap");
         Class<?> config = Class.forName("android.graphics.Bitmap$Config");
         Class<?> canvas = Class.forName("android.graphics.Canvas");
@@ -69,12 +77,12 @@ public class WallpaperSet {
         Class<?> rectf = Class.forName("android.graphics.RectF");
         Class<?> factory = Class.forName("android.graphics.BitmapFactory");
         Object target = bitmap.getMethod("createBitmap", int.class, int.class, config)
-            .invoke(null, 3490, 2410, config.getField("ARGB_8888").get(null));
+            .invoke(null, cw, ch, config.getField("ARGB_8888").get(null));
         Object c = canvas.getConstructor(bitmap).newInstance(target);
         canvas.getMethod("drawColor", int.class).invoke(c, 0xff000000);
         Object brush = paint.getConstructor(int.class).newInstance(3);
         String[] paths = {phone, desktop};
-        int[] xs = {0, 1080}, widths = {1080, 2410}, heights = {2410, 1355};
+        int[] xs = {0, pw}, widths = {pw, lw}, heights = {ph, lh};
         for (int i = 0; i < paths.length; i++) {
             Class<?> options = Class.forName("android.graphics.BitmapFactory$Options");
             Object opts = options.getConstructor().newInstance();
