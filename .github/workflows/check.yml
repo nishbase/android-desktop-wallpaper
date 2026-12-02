@@ -9,6 +9,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: bash -n bin/desktop-wallpaper install.sh
-      - run: bash bin/desktop-wallpaper --help
+      - run: bash -n bin/desktop-wallpaper && bash -n install.sh && bash -n uninstall.sh && bash -n tests/cli.sh
+      - run: bash tests/cli.sh
       - run: javac --release 8 -d /tmp/wallpaper-classes src/WallpaperSet.java
