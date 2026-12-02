@@ -45,7 +45,7 @@ desktop-wallpaper phone.jpg desktop.jpg --phone-size 1080x2410 --desktop-size 19
 bash uninstall.sh
 ```
 
-スマートフォンの自動検出には `adb shell wm size` の有効解像度を使用します。外部画面の自動検出はXREAL R1で確認済みです。解像度の手動指定も可能です。EXIF全8方向、9000 × 6000のJPEG、透過PNG、破損画像の拒否は実機検証に合格しました。アンインストールは壁紙を維持する設計ですが、実機検証は未完了です。[実機検証記録](docs/device-test.md)も参照してください。
+スマートフォンの自動検出には `adb shell wm size` の有効解像度を使用します。外部画面の自動検出はXREAL R1で確認済みです。解像度の手動指定も可能です。EXIF全8方向、9000 × 6000のJPEG、透過PNG、破損画像の拒否は実機検証に合格しました。CLIとDEXの削除および再インストールを確認しました。開発版でも再起動・再接続後の壁紙維持に成功したとの報告を得ています。[実機検証記録](docs/device-test.md)も参照してください。
 
 ## 仕組み
 
