@@ -1,5 +1,7 @@
 # android-desktop-wallpaper
 
+English | [日本語](README.ja.md)
+
 Customize Android desktop mode wallpapers independently of your phone's wallpaper. No root required.
 
 **Experimental alpha.** The original prototype worked on a Pixel 11 Pro running Android 17 with XREAL R1. Wallpapers persisted after reboot and reconnection. The repository installation succeeded on-device, but end-to-end testing of the packaged CLI is blocked by the ImageMagick issue below.
