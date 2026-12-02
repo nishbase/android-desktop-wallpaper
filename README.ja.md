@@ -37,23 +37,23 @@ desktop-wallpaper /sdcard/Pictures/phone.png /sdcard/Pictures/desktop.png
 
 第1引数にスマートフォン用、第2引数にデスクトップ用の画像を指定します。システム（ホーム画面）の壁紙が上書きされるため、元の画像は保存しておいてください。ADB接続が必要なのは壁紙を設定するときだけで、設定後の常時接続は不要です。
 
-### 詳細オプション（開発版）
+### 詳細オプション
 
 ```sh
-desktop-wallpaper phone.jpg desktop.jpg --auto-phone-size --desktop-size 1920x1080
+desktop-wallpaper phone.jpg desktop.jpg --auto-phone-size --auto-desktop-size
 desktop-wallpaper phone.jpg desktop.jpg --phone-size 1080x2410 --desktop-size 1920x1080
 bash uninstall.sh
 ```
 
-スマートフォンの自動検出には `adb shell wm size` の有効解像度を使用します。外部画面が既定値と異なる場合は手動指定してください。EXIF補正と縮小デコードは実装済みですが実機未検証です。アンインストールしても設定済みの壁紙は維持されます。
+スマートフォンの自動検出には `adb shell wm size` の有効解像度を使用します。外部画面の自動検出はXREAL R1で確認済みです。解像度の手動指定も可能です。EXIF全8方向、9000 × 6000のJPEG、透過PNG、破損画像の拒否は実機検証に合格しました。アンインストールは壁紙を維持する設計ですが、実機検証は未完了です。[実機検証記録](docs/device-test.md)も参照してください。
 
 ## 仕組み
 
-AndroidのBitmapFactory、Canvas、Bitmapで縦向きと横向きの画像を含む3490 × 2410ピクセルのビットマップを合成します。ADB shellの `app_process` でJavaの補助プログラムを実行し、リフレクションを用いてAndroidの壁紙サービスを呼び出します。その際、画面の向きごとに異なる切り抜き範囲（crop hints）を指定します。ディスプレイIDごとに壁紙を設定するAPIではありません。
+AndroidのBitmapFactory、Canvas、Bitmapで縦向きと横向きの画像を含むビットマップ（既定の解像度では3490 × 2410ピクセル）を合成します。ADB shellの `app_process` でJavaの補助プログラムを実行し、リフレクションを用いてAndroidの壁紙サービスを呼び出します。その際、画面の向きごとに異なる切り抜き範囲（crop hints）を指定します。ディスプレイIDごとに壁紙を設定するAPIではありません。
 
 ## 制約
 
-- 外部画面の自動検出は未実装です。新機能は実機未検証です。
+- 解像度の自動検出は上記の構成でのみ検証済みです。
 
 - 既定の画像サイズは縦向きは1080 × 2410、横向きの切り抜き指定に用いる解像度は1920 × 1080です。それ以外の構成は未検証です。
 - Androidの非SDKインターフェースを使用しているため、端末やOSの更新によって仕様変更や利用制限の影響を受ける可能性があります。
