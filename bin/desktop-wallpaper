@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 usage() {
-    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH] [--auto-phone-size]"
+    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH] [--auto-phone-size] [--auto-desktop-size]"
     echo "Apply separate portrait and landscape wallpapers via ADB."
 }
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
@@ -19,12 +19,14 @@ shift 2
 PHONE_SIZE=1080x2410
 DESKTOP_SIZE=1920x1080
 AUTO_PHONE=0
+AUTO_DESKTOP=0
 while (( $# )); do
     case "$1" in
+        --auto-desktop-size) AUTO_DESKTOP=1; shift ;;
         --auto-phone-size) AUTO_PHONE=1; shift ;;
         --phone-size|--desktop-size)
             [[ $# -ge 2 && "$2" =~ ^[1-9][0-9]{0,3}x[1-9][0-9]{0,3}$ ]] || { echo "Error: Expected WxH" >&2; exit 2; }
-            if [[ "$1" == --phone-size ]]; then PHONE_SIZE="$2"; AUTO_PHONE=0; else DESKTOP_SIZE="$2"; fi
+            if [[ "$1" == --phone-size ]]; then PHONE_SIZE="$2"; AUTO_PHONE=0; else DESKTOP_SIZE="$2"; AUTO_DESKTOP=0; fi
             shift 2 ;;
         *) echo "Error: Unknown option $1" >&2; exit 2 ;;
     esac
@@ -44,6 +46,19 @@ if (( AUTO_PHONE )); then
     [[ "$SIZE" =~ ^[1-9][0-9]{0,3}x[1-9][0-9]{0,3}$ ]] || { echo "Error: Cannot detect phone size; use --phone-size" >&2; exit 1; }
     W=${SIZE%x*}; H=${SIZE#*x}
     if (( W > H )); then PHONE_SIZE="${H}x${W}"; else PHONE_SIZE="$SIZE"; fi
+fi
+if (( AUTO_DESKTOP )); then
+    DISPLAY_DUMP=$(adb shell dumpsys display)
+    SIZE=$(printf '%s\n' "$DISPLAY_DUMP" | awk '
+        /mBaseDisplayInfo=DisplayInfo\{/ && /, type EXTERNAL,/ {
+            if (match($0, /, real [0-9]+ x [0-9]+,/)) {
+                s=substr($0,RSTART+7,RLENGTH-8); gsub(/ /,"",s); print s
+            }
+        }')
+    [[ "$SIZE" =~ ^[1-9][0-9]{0,3}x[1-9][0-9]{0,3}$ ]] || { echo "Error: Expected exactly one external display; use --desktop-size" >&2; exit 1; }
+    W=${SIZE%x*}; H=${SIZE#*x}
+    if (( W <= H )); then echo "Error: External display must be landscape" >&2; exit 1; fi
+    DESKTOP_SIZE="$SIZE"
 fi
 echo "Phone: $PHONE_SIZE; desktop: $DESKTOP_SIZE"
 WORK=$(mktemp -d)
