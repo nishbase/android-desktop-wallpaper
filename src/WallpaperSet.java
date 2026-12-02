@@ -76,8 +76,21 @@ public class WallpaperSet {
         String[] paths = {phone, desktop};
         int[] xs = {0, 1080}, widths = {1080, 2410}, heights = {2410, 1355};
         for (int i = 0; i < paths.length; i++) {
-            Object src = factory.getMethod("decodeFile", String.class).invoke(null, paths[i]);
+            Class<?> options = Class.forName("android.graphics.BitmapFactory$Options");
+            Object opts = options.getConstructor().newInstance();
+            options.getField("inJustDecodeBounds").setBoolean(opts, true);
+            Method decode = factory.getMethod("decodeFile", String.class, options);
+            decode.invoke(null, paths[i], opts);
+            int iw = options.getField("outWidth").getInt(opts);
+            int ih = options.getField("outHeight").getInt(opts);
+            if (iw <= 0 || ih <= 0) throw new IOException("Invalid image: " + paths[i]);
+            int sample = 1;
+            while (Math.max(iw, ih) / sample > 8192) sample *= 2;
+            options.getField("inJustDecodeBounds").setBoolean(opts, false);
+            options.getField("inSampleSize").setInt(opts, sample);
+            Object src = decode.invoke(null, paths[i], opts);
             if (src == null) throw new IOException("Cannot decode image: " + paths[i]);
+            src = orient(src, paths[i], bitmap);
             try {
                 int w = (Integer) bitmap.getMethod("getWidth").invoke(src);
                 int h = (Integer) bitmap.getMethod("getHeight").invoke(src);
@@ -100,5 +113,32 @@ public class WallpaperSet {
                 throw new IOException("Cannot encode wallpaper");
             return out.toByteArray();
         } finally { bitmap.getMethod("recycle").invoke(target); }
+    }
+    static Object orient(Object src, String path, Class<?> bitmap) throws Exception {
+        Class<?> exif = Class.forName("android.media.ExifInterface");
+        Object metadata;
+        try { metadata = exif.getConstructor(String.class).newInstance(path); }
+        catch (InvocationTargetException e) {
+            if (e.getCause() instanceof IOException) return src;
+            throw e;
+        }
+        int orientation = (Integer) exif.getMethod("getAttributeInt", String.class, int.class)
+            .invoke(metadata, "Orientation", 1);
+        if (orientation < 2 || orientation > 8) return src;
+        Class<?> matrix = Class.forName("android.graphics.Matrix");
+        Object m = matrix.getConstructor().newInstance();
+        float[][] values = {
+            {-1,0,0,0,1,0,0,0,1}, {-1,0,0,0,-1,0,0,0,1},
+            {1,0,0,0,-1,0,0,0,1}, {0,1,0,1,0,0,0,0,1},
+            {0,-1,0,1,0,0,0,0,1}, {0,-1,0,-1,0,0,0,0,1},
+            {0,1,0,-1,0,0,0,0,1}
+        };
+        matrix.getMethod("setValues", float[].class).invoke(m, (Object) values[orientation-2]);
+        int w = (Integer) bitmap.getMethod("getWidth").invoke(src);
+        int h = (Integer) bitmap.getMethod("getHeight").invoke(src);
+        Object result = bitmap.getMethod("createBitmap", bitmap,int.class,int.class,int.class,int.class,matrix,boolean.class)
+            .invoke(null,src,0,0,w,h,m,true);
+        if (result != src) bitmap.getMethod("recycle").invoke(src);
+        return result;
     }
 }
