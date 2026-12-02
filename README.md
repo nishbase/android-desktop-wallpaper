@@ -37,23 +37,23 @@ desktop-wallpaper /sdcard/Pictures/phone.png /sdcard/Pictures/desktop.png
 
 This replaces the system/home wallpaper. Keep copies of your original images. ADB is required when applying the wallpaper, not for continuous operation.
 
-### Advanced options (development branch)
+### Advanced options
 
 ```sh
-desktop-wallpaper phone.jpg desktop.jpg --auto-phone-size --desktop-size 1920x1080
+desktop-wallpaper phone.jpg desktop.jpg --auto-phone-size --auto-desktop-size
 desktop-wallpaper phone.jpg desktop.jpg --phone-size 1080x2410 --desktop-size 1920x1080
 bash uninstall.sh
 ```
 
-Phone detection uses the effective size reported by `adb shell wm size`. Desktop size must be specified manually when different from the default. EXIF correction and sampled decoding are implemented but not yet device-tested. Uninstall leaves the current wallpaper intact.
+Phone detection uses the effective size reported by `adb shell wm size`. External display auto-detection was verified with XREAL R1. Explicit dimensions are also supported. All eight EXIF orientations, a 9000 × 6000 JPEG, transparent PNG and corrupt-image rejection passed device tests. Uninstall is designed to leave the current wallpaper intact; device verification is pending. See [device test results](docs/device-test.md).
 
 ## How it works
 
-Android BitmapFactory, Canvas and Bitmap compose a 3490 × 2410 bitmap containing portrait and landscape images. A Java helper running through ADB shell's app_process uses reflection to call Android's wallpaper service with orientation-specific crop hints. This is not a per-display-ID wallpaper API.
+Android BitmapFactory, Canvas and Bitmap compose a bitmap (3490 × 2410 with default dimensions) containing portrait and landscape images. A Java helper running through ADB shell's app_process uses reflection to call Android's wallpaper service with orientation-specific crop hints. This is not a per-display-ID wallpaper API.
 
 ## Limitations
 
-- External display auto-detection is not implemented; new options are not device-tested.
+- Automatic detection has been tested only on the configuration above.
 
 - Default geometry:  1080 × 2410 portrait and 1920 × 1080 landscape crop key; other configurations are untested.
 - Uses non-SDK Android interfaces that may change or be restricted on other devices or OS updates.
