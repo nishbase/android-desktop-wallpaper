@@ -45,7 +45,7 @@ desktop-wallpaper phone.jpg desktop.jpg --phone-size 1080x2410 --desktop-size 19
 bash uninstall.sh
 ```
 
-Phone detection uses the effective size reported by `adb shell wm size`. External display auto-detection was verified with XREAL R1. Explicit dimensions are also supported. All eight EXIF orientations, a 9000 × 6000 JPEG, transparent PNG and corrupt-image rejection passed device tests. Uninstall is designed to leave the current wallpaper intact; device verification is pending. See [device test results](docs/device-test.md).
+Phone detection uses the effective size reported by `adb shell wm size`. External display auto-detection was verified with XREAL R1. Explicit dimensions are also supported. All eight EXIF orientations, a 9000 × 6000 JPEG, transparent PNG and corrupt-image rejection passed device tests. CLI and DEX removal and reinstallation were verified. Wallpaper persistence after reboot and reconnection was also reported successful on the development revision. See [device test results](docs/device-test.md).
 
 ## How it works
 
