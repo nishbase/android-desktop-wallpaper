@@ -6,6 +6,18 @@ Customize Android desktop mode wallpapers independently of your phone's wallpape
 
 **Experimental alpha.** The original prototype worked on a Pixel 11 Pro running Android 17 with XREAL R1. Wallpapers persisted after reboot and reconnection. The native-image-processing CLI was tested on Android 17 build `CP4A.261105.040.D1` using two JPEG photographs; independent wallpapers and persistence after reboot and reconnection were reported successful.
 
+## Tested environment
+
+| Component | Verified configuration |
+| --- | --- |
+| Phone | Google Pixel 11 Pro |
+| OS | Android 17 (`CP4A.261105.040.D1`) |
+| External display | XREAL R1 |
+| Crop keys | 1080 × 2410 portrait / 1920 × 1080 landscape |
+| Release | v0.2.0-alpha |
+
+JPEG wallpaper separation and persistence after reboot and reconnection were verified on this configuration. Other phones and displays have not been tested.
+
 ## Installation (Termux)
 
 ```sh
