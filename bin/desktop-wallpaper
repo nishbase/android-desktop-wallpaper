@@ -1,0 +1,51 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# SPDX-License-Identifier: Apache-2.0
+set -euo pipefail
+if [[ $# -ne 2 ]]; then
+    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE"
+    exit 1
+fi
+DEX="$HOME/.local/share/android-desktop-wallpaper/classes.dex"
+if [[ ! -f "$DEX" ]]; then
+    echo "Error: classes.dex not found"
+    exit 1
+fi
+if [[ "$(adb get-state 2>/dev/null)" != "device" ]]; then
+    echo "Error: ADB is not connected"
+    exit 1
+fi
+WORK=$(mktemp -d)
+REMOTE=""
+cleanup() {
+    rm -rf -- "$WORK"
+    if [[ -n "$REMOTE" ]]; then
+        adb shell "rm -f '$REMOTE/classes.dex' '$REMOTE/wallpaper.png'; rmdir '$REMOTE'" >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
+load_image() {
+    if [[ -f "$1" && -r "$1" ]]; then
+        cp -- "$1" "$2"
+    elif [[ "$1" == /sdcard/* || "$1" == /storage/emulated/0/* ]]; then
+        adb pull "$1" "$2"
+    else
+        echo "Error: Cannot read $1" >&2
+        return 1
+    fi
+}
+echo "[1/5] Loading images"
+load_image "$1" "$WORK/phone.input"
+load_image "$2" "$WORK/desktop.input"
+echo "[2/5] Resizing images"
+magick "$WORK/phone.input[0]" -auto-orient -resize '1080x2410^' -gravity center -extent 1080x2410 +repage -background black -alpha remove -alpha off "$WORK/phone.png"
+magick "$WORK/desktop.input[0]" -auto-orient -resize '2410x1355^' -gravity center -extent 2410x1355 +repage -background black -alpha remove -alpha off "$WORK/desktop.png"
+echo "[3/5] Composing wallpaper"
+magick -size 3490x2410 xc:black "$WORK/phone.png" -gravity northwest -geometry +0+0 -composite "$WORK/desktop.png" -gravity northwest -geometry +1080+0 -composite -strip "$WORK/wallpaper.png"
+echo "[4/5] Transferring to Android"
+REMOTE=$(adb shell mktemp -d /data/local/tmp/dual-wallpaper.XXXXXX | tr -d '\r')
+adb push "$DEX" "$REMOTE/classes.dex"
+adb push "$WORK/wallpaper.png" "$REMOTE/wallpaper.png"
+adb shell chmod 444 "$REMOTE/classes.dex"
+echo "[5/5] Applying wallpaper"
+adb shell "CLASSPATH='$REMOTE/classes.dex' app_process /system/bin WallpaperSet '$REMOTE/wallpaper.png'"
+echo "Wallpaper data submitted successfully."

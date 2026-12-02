@@ -1,0 +1,15 @@
+.env
+.env.*
+*.key
+*.pem
+*.keystore
+*.jks
+adbkey
+adbkey.pub
+.android/
+*.log
+*.class
+*.dex
+build/
+*-build/
+*.bak
