@@ -26,3 +26,7 @@ Generate with Python and Pillow 10.1 or newer: `python tests/generate-fixtures.p
 ## EXIF acceptance (2026-12-03)
 
 All eight EXIF fixture invocations completed successfully on Pixel 11 Pro with XREAL R1. Submitted screenshots consistently show red/green/blue/orange quadrants in the expected positions and an upward arrow. Screenshots are not individually labeled by orientation; the sequential execution log confirms all eight invocations. No screenshots or device identifiers are published.
+
+## Large image, transparency and invalid input acceptance (2026-12-03)
+
+On Pixel 11 Pro with XREAL R1, large.jpg and transparent.png were applied successfully with automatic dimensions. Screenshots show the expected purple phone and dark red desktop. corrupt.jpg was rejected during composition with IOException and exit status 1, before the wallpaper API was invoked. Post-error wallpaper retention was not independently visually confirmed. No screenshots or device identifiers are published.
