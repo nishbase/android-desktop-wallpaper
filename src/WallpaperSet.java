@@ -23,7 +23,7 @@ public class WallpaperSet {
         if (pw < 1 || ph <= pw || dh < 1 || dw <= dh || Math.max(Math.max(pw,ph),Math.max(dw,dh)) > 8192)
             throw new IllegalArgumentException("Expected portrait phone and landscape desktop dimensions up to 8192");
         int lw = Math.max(ph,dw);
-        int lh = (int)Math.ceil((double)lw*dh/dw);
+        int lh = Math.max(dh, (int)((long)lw*dh/dw));
         int cw = pw+lw, ch = Math.max(ph,lh);
         if ((long)cw*ch > 32000000L) throw new IllegalArgumentException("Composite exceeds 32 megapixels");
         byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
@@ -93,7 +93,8 @@ public class WallpaperSet {
             int ih = options.getField("outHeight").getInt(opts);
             if (iw <= 0 || ih <= 0) throw new IOException("Invalid image: " + paths[i]);
             int sample = 1;
-            while (Math.max(iw, ih) / sample > 8192) sample *= 2;
+            while (Math.max(iw, ih) / sample > 8192 ||
+                   ((long)iw / sample) * ((long)ih / sample) > 16000000L) sample *= 2;
             options.getField("inJustDecodeBounds").setBoolean(opts, false);
             options.getField("inSampleSize").setInt(opts, sample);
             Object src = decode.invoke(null, paths[i], opts);
