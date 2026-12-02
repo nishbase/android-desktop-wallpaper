@@ -2,7 +2,7 @@
 
 Customize Android desktop mode wallpapers independently of your phone's wallpaper. No root required.
 
-**Experimental source preview.** The original prototype worked on a Pixel 11 Pro running Android 17 with XREAL R1, including after reboot and reconnection. The repository's installation has not yet been tested on-device.
+**Experimental alpha.** The original prototype worked on a Pixel 11 Pro running Android 17 with XREAL R1. Wallpapers persisted after reboot and reconnection. The repository installation succeeded on-device, but end-to-end testing of the packaged CLI is blocked by the ImageMagick issue below.
 
 ## Installation (Termux)
 
@@ -34,6 +34,10 @@ ImageMagick composes a 3490 × 2410 bitmap containing portrait and landscape ima
 - Targets the system wallpaper, not a separately configured lock-screen wallpaper.
 - No root, persistent service, or bundled third-party binaries.
 - Disable wireless debugging when no longer needed.
+
+## Known issue: ImageMagick on Android 17
+
+On build `CP4A.261105.040.D1`, Termux ImageMagick 7.1.2.25 with libjxl 0.11.2-1 fails to start: `libdng_sdk.so` cannot resolve `JxlResizableParallelRunner`. Android requires `LIBJXL_PLATFORM`, whereas Termux exports the function from `libjxl_threads.so` with version `JXL_0`. The dependency listing resolves `libjxl.so` to Termux. Preloading the threads library and clearing library-path environment variables did not resolve the failure. An OS update during reboot is the suspected trigger (previous build `CD1A.260905.001.B1`); the exact trigger is not independently verified. No workaround has been validated. Check `magick -version` before using the CLI.
 
 ## License
 
