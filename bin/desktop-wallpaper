@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 usage() {
-    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH] [--auto-phone-size] [--auto-desktop-size] [--diagnose|--full-crop]"
+    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH] [--auto-phone-size] [--auto-desktop-size] [--diagnose|--full-crop|--compensate]"
     echo "Apply separate portrait and landscape wallpapers via ADB."
 }
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
@@ -24,6 +24,7 @@ MODE=legacy
 while (( $# )); do
     case "$1" in
         --diagnose) MODE=diagnose; shift ;;
+        --compensate) MODE=compensate; shift ;;
         --full-crop) MODE=full-crop; shift ;;
         --auto-desktop-size) AUTO_DESKTOP=1; shift ;;
         --auto-phone-size) AUTO_PHONE=1; shift ;;
