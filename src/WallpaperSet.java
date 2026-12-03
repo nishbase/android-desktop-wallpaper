@@ -55,6 +55,18 @@ public class WallpaperSet {
             for (Method method : Class.forName("android.app.WallpaperManager").getMethods()) {
                 if (method.getName().toLowerCase(Locale.ROOT).contains("crop")) System.out.println("Framework: " + method);
             }
+            try {
+                Class<?> resources = Class.forName("android.content.res.Resources");
+                Object res = resources.getMethod("getSystem").invoke(null);
+                for (String name : Arrays.asList("config_wallpaperMinScale", "config_wallpaperMaxScale")) {
+                    int id = (Integer) resources.getMethod("getIdentifier", String.class, String.class, String.class)
+                        .invoke(res, name, "dimen", "android");
+                    if (id != 0) System.out.println(name + ": " + resources.getMethod("getFloat", int.class).invoke(res, id));
+                    else System.out.println(name + ": unavailable");
+                }
+            } catch (ReflectiveOperationException e) {
+                System.out.println("Scale resource query failed: " + e);
+            }
             Object sizes = Arrays.asList(p.newInstance(pw, ph), p.newInstance(dw, dh));
             Object bitmapSize = p.newInstance(cw, ch);
             Method predict = wm.getMethod("getFutureBitmapCrops", point, List.class, int[].class, List.class);
