@@ -17,7 +17,9 @@ public class WallpaperSet {
     }
 
     static void run(String[] args) throws Exception {
-        if (args.length != 6) throw new IllegalArgumentException("Expected image paths and four dimensions");
+        if (args.length != 6 && args.length != 7) throw new IllegalArgumentException("Expected image paths and four dimensions");
+        String mode = args.length == 7 ? args[6] : "legacy";
+        if (!Arrays.asList("legacy", "diagnose", "full-crop").contains(mode)) throw new IllegalArgumentException("Unknown mode: " + mode);
         int pw = Integer.parseInt(args[2]), ph = Integer.parseInt(args[3]);
         int dw = Integer.parseInt(args[4]), dh = Integer.parseInt(args[5]);
         if (pw < 1 || ph <= pw || dh < 1 || dw <= dh || Math.max(Math.max(pw,ph),Math.max(dw,dh)) > 8192)
@@ -26,7 +28,7 @@ public class WallpaperSet {
         int lh = Math.max(dh, (int)((long)lw*dh/dw));
         int cw = pw+lw, ch = Math.max(ph,lh);
         if ((long)cw*ch > 32000000L) throw new IllegalArgumentException("Composite exceeds 32 megapixels");
-        byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
+        
         Class<?> sm = Class.forName("android.os.ServiceManager");
         Class<?> ib = Class.forName("android.os.IBinder");
         Class<?> wm = Class.forName("android.app.IWallpaperManager");
@@ -44,7 +46,18 @@ public class WallpaperSet {
         Constructor<?> p = point.getConstructor(int.class, int.class);
         Map<Object, Object> crops = new LinkedHashMap<>();
         crops.put(p.newInstance(pw, ph), r.newInstance(0, 0, pw, ph));
-        crops.put(p.newInstance(dw, dh), r.newInstance(pw, 0, cw, dh));
+        crops.put(p.newInstance(dw, dh), r.newInstance(pw, 0, cw, mode.equals("legacy") ? dh : lh));
+        System.out.println("Composite: " + cw + "x" + ch + "; crops: " + crops);
+        if (mode.equals("diagnose")) {
+            for (Method method : wm.getMethods()) {
+                if (method.getName().toLowerCase(Locale.ROOT).contains("crop")) System.out.println("Binder: " + method);
+            }
+            for (Method method : Class.forName("android.app.WallpaperManager").getMethods()) {
+                if (method.getName().toLowerCase(Locale.ROOT).contains("crop")) System.out.println("Framework: " + method);
+            }
+            return;
+        }
+        byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
         Object builder = builderClass.getConstructor().newInstance();
         builderClass.getMethod("setCropHints", Map.class).invoke(builder, crops);
         Object description = builderClass.getMethod("build").invoke(builder);
