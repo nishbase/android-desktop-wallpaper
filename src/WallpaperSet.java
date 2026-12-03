@@ -68,6 +68,18 @@ public class WallpaperSet {
                     System.out.println("Prediction failed (" + variant + "): " + e.getCause());
                 }
             }
+            try {
+                Object current = wm.getMethod("getCurrentBitmapCrops", int.class, int.class).invoke(service, 1, 0);
+                System.out.println("Current crop bundle: " + current);
+                if (current != null) {
+                    for (Object key : (Set<?>) bundle.getMethod("keySet").invoke(current)) {
+                        Object value = bundle.getMethod("get", String.class).invoke(current, key);
+                        System.out.println("Current crop " + key + ": " + value);
+                    }
+                }
+            } catch (InvocationTargetException e) {
+                System.out.println("Current crop query failed: " + e.getCause());
+            }
             return;
         }
         byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
