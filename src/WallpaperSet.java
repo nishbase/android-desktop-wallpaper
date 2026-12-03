@@ -55,6 +55,19 @@ public class WallpaperSet {
             for (Method method : Class.forName("android.app.WallpaperManager").getMethods()) {
                 if (method.getName().toLowerCase(Locale.ROOT).contains("crop")) System.out.println("Framework: " + method);
             }
+            Object sizes = Arrays.asList(p.newInstance(pw, ph), p.newInstance(dw, dh));
+            Object bitmapSize = p.newInstance(cw, ch);
+            Method predict = wm.getMethod("getFutureBitmapCrops", point, List.class, int[].class, List.class);
+            for (String variant : Arrays.asList("legacy", "full-crop")) {
+                List<Object> hints = Arrays.asList(r.newInstance(0, 0, pw, ph),
+                    r.newInstance(pw, 0, cw, variant.equals("legacy") ? dh : lh));
+                try {
+                    Object predicted = predict.invoke(service, bitmapSize, sizes, new int[]{0, 1}, hints);
+                    System.out.println("Predicted " + variant + ": " + predicted);
+                } catch (InvocationTargetException e) {
+                    System.out.println("Prediction failed (" + variant + "): " + e.getCause());
+                }
+            }
             return;
         }
         byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
