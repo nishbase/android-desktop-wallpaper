@@ -10,3 +10,7 @@ This branch preserves the legacy default. `--diagnose` lists crop-related runtim
 4. Verify reconnect, reboot and stock wallpaper picker behavior before merging.
 
 The installer replaces the installed CLI and DEX; reinstall main to restore the stable version. No Shizuku integration in this branch yet.
+
+## Pixel 11 Pro observation (2026-12-03)
+
+Runtime Binder prediction succeeded: legacy landscape Rect(1081, 0 - 3490, 1355); full-crop Rect(468, 0 - 3490, 1700). Keep legacy hints: full-crop overlaps the portrait image. Do not apply full-crop for this layout. Diagnostics now query current crop bundle and platform scale resources; these additions await device verification. AOSP WallpaperController applies independent wallpaper scaling; actual external display scale still needs measurement.
