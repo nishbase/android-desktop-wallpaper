@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 set -euo pipefail
 usage() {
-    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH] [--auto-phone-size] [--auto-desktop-size]"
+    echo "Usage: desktop-wallpaper PHONE_IMAGE DESKTOP_IMAGE [--phone-size WxH] [--desktop-size WxH] [--auto-phone-size] [--auto-desktop-size] [--diagnose|--full-crop]"
     echo "Apply separate portrait and landscape wallpapers via ADB."
 }
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
@@ -20,8 +20,11 @@ PHONE_SIZE=1080x2410
 DESKTOP_SIZE=1920x1080
 AUTO_PHONE=0
 AUTO_DESKTOP=0
+MODE=legacy
 while (( $# )); do
     case "$1" in
+        --diagnose) MODE=diagnose; shift ;;
+        --full-crop) MODE=full-crop; shift ;;
         --auto-desktop-size) AUTO_DESKTOP=1; shift ;;
         --auto-phone-size) AUTO_PHONE=1; shift ;;
         --phone-size|--desktop-size)
@@ -93,5 +96,9 @@ adb push "$WORK/phone.input" "$REMOTE/phone.input"
 adb push "$WORK/desktop.input" "$REMOTE/desktop.input"
 adb shell chmod 444 "$REMOTE/classes.dex"
 echo "[3/3] Composing and applying wallpaper"
-adb shell "CLASSPATH='$REMOTE/classes.dex' app_process /system/bin WallpaperSet '$REMOTE/phone.input' '$REMOTE/desktop.input' ${PHONE_SIZE%x*} ${PHONE_SIZE#*x} ${DESKTOP_SIZE%x*} ${DESKTOP_SIZE#*x}"
-echo "Wallpaper data submitted successfully."
+adb shell "CLASSPATH='$REMOTE/classes.dex' app_process /system/bin WallpaperSet '$REMOTE/phone.input' '$REMOTE/desktop.input' ${PHONE_SIZE%x*} ${PHONE_SIZE#*x} ${DESKTOP_SIZE%x*} ${DESKTOP_SIZE#*x} $MODE"
+if [[ "$MODE" == diagnose ]]; then
+    echo "Diagnostic complete; wallpaper unchanged."
+else
+    echo "Wallpaper data submitted successfully."
+fi
