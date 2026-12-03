@@ -19,7 +19,7 @@ public class WallpaperSet {
     static void run(String[] args) throws Exception {
         if (args.length != 6 && args.length != 7) throw new IllegalArgumentException("Expected image paths and four dimensions");
         String mode = args.length == 7 ? args[6] : "legacy";
-        if (!Arrays.asList("legacy", "diagnose", "full-crop").contains(mode)) throw new IllegalArgumentException("Unknown mode: " + mode);
+        if (!Arrays.asList("legacy", "diagnose", "full-crop", "compensate").contains(mode)) throw new IllegalArgumentException("Unknown mode: " + mode);
         int pw = Integer.parseInt(args[2]), ph = Integer.parseInt(args[3]);
         int dw = Integer.parseInt(args[4]), dh = Integer.parseInt(args[5]);
         if (pw < 1 || ph <= pw || dh < 1 || dw <= dh || Math.max(Math.max(pw,ph),Math.max(dw,dh)) > 8192)
@@ -46,7 +46,7 @@ public class WallpaperSet {
         Constructor<?> p = point.getConstructor(int.class, int.class);
         Map<Object, Object> crops = new LinkedHashMap<>();
         crops.put(p.newInstance(pw, ph), r.newInstance(0, 0, pw, ph));
-        crops.put(p.newInstance(dw, dh), r.newInstance(pw, 0, cw, mode.equals("legacy") ? dh : lh));
+        crops.put(p.newInstance(dw, dh), r.newInstance(pw, 0, cw, mode.equals("full-crop") ? lh : dh));
         System.out.println("Composite: " + cw + "x" + ch + "; crops: " + crops);
         if (mode.equals("diagnose")) {
             for (Method method : wm.getMethods()) {
@@ -94,7 +94,7 @@ public class WallpaperSet {
             }
             return;
         }
-        byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch);
+        byte[] image = compose(args[0], args[1], pw, ph, lw, lh, cw, ch, mode.equals("compensate") ? 1.1 : 1.0);
         Object builder = builderClass.getConstructor().newInstance();
         builderClass.getMethod("setCropHints", Map.class).invoke(builder, crops);
         Object description = builderClass.getMethod("build").invoke(builder);
@@ -118,7 +118,7 @@ public class WallpaperSet {
         System.out.println("Wallpaper data written");
         System.out.println("Result: " + extras);
     }
-    static byte[] compose(String phone, String desktop, int pw, int ph, int lw, int lh, int cw, int ch) throws Exception {
+    static byte[] compose(String phone, String desktop, int pw, int ph, int lw, int lh, int cw, int ch, double desktopZoom) throws Exception {
         Class<?> bitmap = Class.forName("android.graphics.Bitmap");
         Class<?> config = Class.forName("android.graphics.Bitmap$Config");
         Class<?> canvas = Class.forName("android.graphics.Canvas");
@@ -159,8 +159,10 @@ public class WallpaperSet {
                 int left = (w-sw)/2, top = (h-sh)/2;
                 Object source = rect.getConstructor(int.class,int.class,int.class,int.class)
                     .newInstance(left,top,left+sw,top+sh);
+                float insetX = i == 1 ? (float)(widths[i] * (1 - 1 / desktopZoom) / 2) : 0f;
+                float insetY = i == 1 ? (float)(heights[i] * (1 - 1 / desktopZoom) / 2) : 0f;
                 Object dest = rectf.getConstructor(float.class,float.class,float.class,float.class)
-                    .newInstance((float)xs[i],0f,(float)(xs[i]+widths[i]),(float)heights[i]);
+                    .newInstance(xs[i]+insetX,insetY,xs[i]+widths[i]-insetX,heights[i]-insetY);
                 canvas.getMethod("drawBitmap",bitmap,rect,rectf,paint).invoke(c,src,source,dest,brush);
             } finally { bitmap.getMethod("recycle").invoke(src); }
         }
